@@ -2,7 +2,7 @@ providers:
   tiiny-local:
       # Want: per-provider temperature 0.6 (opencode sets body: {temperature: 0.6});
       # omp has no per-provider temperature as of 18.11.0 - add it here if/when supported.
-      baseUrl: http://api.tiiny/v1
+      baseUrl: http://127.0.0.1:60000/v1
       api: openai-completions
       apiKey: TIINY_API_TOKEN
       models:
