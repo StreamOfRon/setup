@@ -28,6 +28,16 @@ the `setup-config` TUI.
   config in the repo rather than patching the system directly. Direct system
   changes are only permitted for short-lived troubleshooting — restore the
   system to its declared state afterwards using a fresh `ansible-pull` apply.
+- Before editing any file outside this repository, **check whether it is
+  managed by the playbook first**:
+  - Look in `files/` and `templates/` for a file with matching content or name.
+  - Search `tasks/` for the target path (e.g. a task that copies or renders into it).
+  - Check `default.config.yml` for variables that control the file's contents.
+  - If any match is found, edit the repo source instead of the live file, then
+    run `ansible-pull`.
+- This covers all dotfiles rendered into `~`, git's `core.excludesFile`
+  (global `.gitignore`), environment variables managed by Ansible, and any
+  other file on disk. When in doubt, assume it is managed by the playbook.
 
 ## Conventions
 
