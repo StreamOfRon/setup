@@ -17,6 +17,18 @@ the `setup-config` TUI.
   place that installs `requirements.yml` collections.
 - `requirements.yml` — Ansible collections used by `main.yml`.
 
+## Agent guidelines
+
+- Do **not** directly edit system configuration on the machine. The workstation
+  setup is managed exclusively through this repository; any changes to the
+  system should go through Ansible task and configuration edits here, followed
+  by an `ansible-pull` run.
+- When something is not working on the system, focus on diagnosing why the
+  Ansible configuration produces an unexpected result and fix the playbook or
+  config in the repo rather than patching the system directly. Direct system
+  changes are only permitted for short-lived troubleshooting — restore the
+  system to its declared state afterwards using a fresh `ansible-pull` apply.
+
 ## Conventions
 
 ### Group defaults
