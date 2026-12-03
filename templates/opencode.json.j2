@@ -269,21 +269,18 @@
         "apiKey": "{env:TIINY_API_TOKEN}",
         "concurrency": 1
       },
-      "body": {
-        "temperature": 0.85,
-        "top_p": 0.92,
-        "frequency_penalty": 0.5,
-        "repetition_penalty": 1.15,
-        "stop": [
-          "\n## Agent Complete",
-          "\n# --- END BLOCK ---",
-          "<|eot_id|>"
-        ]
-      },
       "models": {
         "Qwen/Qwen3.6-35B-A3B-Turbo": {
           "name": "Qwen3.6-35B-A3B",
           "reasoning": true,
+          "body": {
+            "temperature": 0.6,
+            "top_p": 0.95,
+            "top_k": 20,
+            "min_p": 0.0,
+            "presence_penalty": 0.0,
+            "repetition_penalty": 1.0
+          },
           "limit": {
             "context": 262144,
             "output": 32768
@@ -292,6 +289,14 @@
         "Qwen/Qwen3.8-27B": {
           "name": "Qwen3.8-27B",
           "reasoning": true,
+          "body": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 20,
+            "min_p": 0.0,
+            "presence_penalty": 0.0,
+            "repetition_penalty": 1.0
+          },
           "limit": {
             "context": 262144,
             "output": 32768
@@ -320,6 +325,11 @@
         "ornith-ai/Ornith-1.5-35B-A3B-Turbo": {
           "name": "Ornith-1.5-35B-A3B",
           "reasoning": true,
+          "body": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 20
+          },
           "limit": {
             "context": 262144,
             "output": 32768
@@ -328,6 +338,11 @@
         "RecursiveSI/flint": {
           "name": "Flint",
           "reasoning": true,
+          "body": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 20
+          },
           "limit": {
             "context": 262144,
             "output": 32768
@@ -343,21 +358,18 @@
         "apiKey": "{env:TIINY_API_TOKEN}",
         "concurrency": 1
       },
-      "body": {
-        "temperature": 0.75,
-        "top_p": 0.92,
-        "frequency_penalty": 0.35,
-        "repetition_penalty": 1.15,
-        "stop": [
-          "\n## Agent Complete",
-          "\n# --- END BLOCK ---",
-          "<|eot_id|>"
-        ]
-      },
       "models": {
         "Qwen/Qwen3.6-35B-A3B-Turbo": {
           "name": "Qwen3.6-35B-A3B",
           "reasoning": true,
+          "body": {
+            "temperature": 0.6,
+            "top_p": 0.95,
+            "top_k": 20,
+            "min_p": 0.0,
+            "presence_penalty": 0.0,
+            "repetition_penalty": 1.0
+          },
           "limit": {
             "context": 262144,
             "output": 32768
@@ -366,6 +378,14 @@
         "Qwen/Qwen3.8-27B": {
           "name": "Qwen3.8-27B",
           "reasoning": true,
+          "body": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 20,
+            "min_p": 0.0,
+            "presence_penalty": 0.0,
+            "repetition_penalty": 1.0
+          },
           "limit": {
             "context": 262144,
             "output": 32768
@@ -394,6 +414,11 @@
         "ornith-ai/Ornith-1.5-35B-A3B-Turbo": {
           "name": "Ornith-1.5-35B-A3B",
           "reasoning": true,
+          "body": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 20
+          },
           "limit": {
             "context": 262144,
             "output": 32768
@@ -402,6 +427,11 @@
         "RecursiveSI/flint": {
           "name": "Flint",
           "reasoning": true,
+          "body": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 20
+          },
           "limit": {
             "context": 262144,
             "output": 32768
