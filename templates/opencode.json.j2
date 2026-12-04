@@ -225,6 +225,26 @@
 						"context": 262144,
 						"output": 32768
 					}
+				},
+				"llamaswap/qwen4": {
+					"name": "Qwen 4",
+					"settings": {
+						"concurrency": 1
+					},
+					"limit": {
+						"context": 262144,
+						"output": 32768
+					}
+				},
+				"llamaswap/qwen4-35b-a3b": {
+					"name": "Qwen 4 35b-a3b",
+					"settings": {
+						"concurrency": 1
+					},
+					"limit": {
+						"context": 262144,
+						"output": 32768
+					}
 				}
       }
     },
@@ -268,6 +288,20 @@
             "context": 262144,
             "output": 32768
           }
+        },
+        "qwen4-35b-a3b-compact": {
+          "name": "Qwen 4 35b-a3b Compact",
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          }
+        },
+        "qwen4-35b-a3b-standard": {
+          "name": "Qwen 4 35b-a3b Standard",
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          }
         }
       }
     },
@@ -298,6 +332,42 @@
         },
         "Qwen/Qwen3.8-27B": {
           "name": "Qwen3.8-27B",
+          "reasoning": true,
+          "body": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 20,
+            "min_p": 0.0,
+            "presence_penalty": 0.0,
+            "repetition_penalty": 1.0
+          },
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          },
+          "variants": [
+						{
+							"id": "low",
+							"body": {
+								"reasoning_effort": "low"
+							}
+						},
+						{
+							"id": "medium",
+							"body": {
+								"reasoning_effort": "medium"
+							}
+						},
+						{
+							"id": "xhigh",
+							"body": {
+								"reasoning_effort": "xhigh"
+							}
+						}
+					]
+        },
+        "RadixArk/DaisyRose-27B-Turbo": {
+          "name": "DaisyRose-27B-Turbo",
           "reasoning": true,
           "body": {
             "temperature": 1.0,
@@ -387,6 +457,42 @@
         },
         "Qwen/Qwen3.8-27B": {
           "name": "Qwen3.8-27B",
+          "reasoning": true,
+          "body": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 20,
+            "min_p": 0.0,
+            "presence_penalty": 0.0,
+            "repetition_penalty": 1.0
+          },
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          },
+          "variants": [
+						{
+							"id": "low",
+							"body": {
+								"reasoning_effort": "low"
+							}
+						},
+						{
+							"id": "medium",
+							"body": {
+								"reasoning_effort": "medium"
+							}
+						},
+						{
+							"id": "xhigh",
+							"body": {
+								"reasoning_effort": "xhigh"
+							}
+						}
+					]
+        },
+        "RadixArk/DaisyRose-27B-Turbo": {
+          "name": "DaisyRose-27B-Turbo",
           "reasoning": true,
           "body": {
             "temperature": 1.0,
