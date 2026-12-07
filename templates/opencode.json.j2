@@ -227,7 +227,20 @@
 					}
 				},
 				"llamaswap/qwen4": {
-					"name": "Qwen 4",
+					"name": "Qwen 4 (Strata)",
+					"settings": {
+						"concurrency": 1
+					},
+					"capabilities": {
+						"input": ["text"]
+					},
+					"limit": {
+						"context": 262144,
+						"output": 32768
+					}
+				},
+        "llamaswap/qwen4-cuda": {
+					"name": "Qwen 4 (LlamaCPP)",
 					"settings": {
 						"concurrency": 1
 					},
