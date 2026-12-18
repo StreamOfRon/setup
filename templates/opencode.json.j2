@@ -235,9 +235,29 @@
 						"input": ["text"]
 					},
 					"limit": {
-						"context": 262144,
+						"context": 524288,
 						"output": 32768
-					}
+					},
+          "variants": [
+						{
+							"id": "low",
+							"body": {
+								"reasoning_effort": "low"
+							}
+						},
+						{
+							"id": "high",
+							"body": {
+								"reasoning_effort": "high"
+							}
+						},
+						{
+							"id": "xhigh",
+							"body": {
+								"reasoning_effort": "xhigh"
+							}
+						}
+					]
 				},
         "llamaswap/qwen4-cuda": {
 					"name": "Qwen 4 (LlamaCPP)",
@@ -250,7 +270,27 @@
 					"limit": {
 						"context": 262144,
 						"output": 32768
-					}
+					},
+          "variants": [
+						{
+							"id": "low",
+							"body": {
+								"reasoning_effort": "low"
+							}
+						},
+						{
+							"id": "high",
+							"body": {
+								"reasoning_effort": "high"
+							}
+						},
+						{
+							"id": "xhigh",
+							"body": {
+								"reasoning_effort": "xhigh"
+							}
+						}
+					]
 				},
 				"llamaswap/qwen4-35b-a3b": {
 					"name": "Qwen 4 35b-a3b",
@@ -260,7 +300,27 @@
 					"limit": {
 						"context": 262144,
 						"output": 32768
-					}
+					},
+          "variants": [
+						{
+							"id": "low",
+							"body": {
+								"reasoning_effort": "low"
+							}
+						},
+						{
+							"id": "high",
+							"body": {
+								"reasoning_effort": "high"
+							}
+						},
+						{
+							"id": "xhigh",
+							"body": {
+								"reasoning_effort": "xhigh"
+							}
+						}
+					]
 				}
       }
     },
@@ -298,32 +358,42 @@
         "concurrency": 1
       },
       "models": {
-        "inkling-2-mini-sq-15": {
+        "inkling-2-mini-gsq-rco-q3_s": {
           "name": "Inkling-2 Mini",
           "limit": {
             "context": 262144,
             "output": 32768
           }
         },
-        "qwen4-35b-a3b-compact": {
-          "name": "Qwen 4 35b-a3b Compact",
+        "qwen4-35b-a3b-gsq-rco-q3_k_xxs": {
+          "name": "Qwen 4 35b-a3b (GSQ-RCO IQ3-XXS)",
           "capabilities": {
             "input": ["text"]
           },
           "limit": {
             "context": 262144,
             "output": 32768
-          }
-        },
-        "qwen4-35b-a3b-standard": {
-          "name": "Qwen 4 35b-a3b Standard",
-          "capabilities": {
-            "input": ["text"]
           },
-          "limit": {
-            "context": 262144,
-            "output": 32768
-          }
+          "variants": [
+						{
+							"id": "low",
+							"body": {
+								"reasoning_effort": "low"
+							}
+						},
+						{
+							"id": "high",
+							"body": {
+								"reasoning_effort": "high"
+							}
+						},
+						{
+							"id": "xhigh",
+							"body": {
+								"reasoning_effort": "xhigh"
+							}
+						}
+					]
         }
       }
     },
