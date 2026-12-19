@@ -229,10 +229,8 @@
 				"llamaswap/qwen4": {
 					"name": "Qwen 4 (Strata)",
 					"settings": {
-						"concurrency": 1
-					},
-					"capabilities": {
-						"input": ["text"]
+						"concurrency": 1,
+						"reasoningEffort": "high"
 					},
 					"limit": {
 						"context": 524288,
@@ -241,20 +239,20 @@
           "variants": [
 						{
 							"id": "low",
-							"body": {
-								"reasoning_effort": "low"
+							"settings": {
+								"reasoningEffort": "low"
 							}
 						},
 						{
 							"id": "high",
-							"body": {
-								"reasoning_effort": "high"
+							"settings": {
+								"reasoningEffort": "high"
 							}
 						},
 						{
 							"id": "xhigh",
-							"body": {
-								"reasoning_effort": "xhigh"
+							"settings": {
+								"reasoningEffort": "xhigh"
 							}
 						}
 					]
@@ -262,10 +260,8 @@
         "llamaswap/qwen4-cuda": {
 					"name": "Qwen 4 (LlamaCPP)",
 					"settings": {
-						"concurrency": 1
-					},
-					"capabilities": {
-						"input": ["text"]
+						"concurrency": 1,
+						"reasoningEffort": "high"
 					},
 					"limit": {
 						"context": 262144,
@@ -274,20 +270,20 @@
           "variants": [
 						{
 							"id": "low",
-							"body": {
-								"reasoning_effort": "low"
+							"settings": {
+								"reasoningEffort": "low"
 							}
 						},
 						{
 							"id": "high",
-							"body": {
-								"reasoning_effort": "high"
+							"settings": {
+								"reasoningEffort": "high"
 							}
 						},
 						{
 							"id": "xhigh",
-							"body": {
-								"reasoning_effort": "xhigh"
+							"settings": {
+								"reasoningEffort": "xhigh"
 							}
 						}
 					]
@@ -295,7 +291,8 @@
 				"llamaswap/qwen4-35b-a3b": {
 					"name": "Qwen 4 35b-a3b",
 					"settings": {
-						"concurrency": 1
+						"concurrency": 1,
+						"reasoningEffort": "high"
 					},
 					"limit": {
 						"context": 262144,
@@ -304,20 +301,20 @@
           "variants": [
 						{
 							"id": "low",
-							"body": {
-								"reasoning_effort": "low"
+							"settings": {
+								"reasoningEffort": "low"
 							}
 						},
 						{
 							"id": "high",
-							"body": {
-								"reasoning_effort": "high"
+							"settings": {
+								"reasoningEffort": "high"
 							}
 						},
 						{
 							"id": "xhigh",
-							"body": {
-								"reasoning_effort": "xhigh"
+							"settings": {
+								"reasoningEffort": "xhigh"
 							}
 						}
 					]
@@ -367,8 +364,8 @@
         },
         "qwen4-35b-a3b-gsq-rco-q3_k_xxs": {
           "name": "Qwen 4 35b-a3b (GSQ-RCO IQ3-XXS)",
-          "capabilities": {
-            "input": ["text"]
+          "settings": {
+            "reasoningEffort": "high"
           },
           "limit": {
             "context": 262144,
@@ -377,20 +374,20 @@
           "variants": [
 						{
 							"id": "low",
-							"body": {
-								"reasoning_effort": "low"
+							"settings": {
+								"reasoningEffort": "low"
 							}
 						},
 						{
 							"id": "high",
-							"body": {
-								"reasoning_effort": "high"
+							"settings": {
+								"reasoningEffort": "high"
 							}
 						},
 						{
 							"id": "xhigh",
-							"body": {
-								"reasoning_effort": "xhigh"
+							"settings": {
+								"reasoningEffort": "xhigh"
 							}
 						}
 					]
@@ -408,6 +405,9 @@
       "models": {
         "Qwen/Qwen4-35B-A3B": {
           "name": "Qwen4 35B-A3B",
+          "settings": {
+            "reasoningEffort": "high"
+          },
           "reasoning": true,
           "limit": {
             "context": 262144,
@@ -416,20 +416,20 @@
           "variants": [
 						{
 							"id": "low",
-							"body": {
-								"reasoning_effort": "low"
+							"settings": {
+								"reasoningEffort": "low"
 							}
 						},
 						{
 							"id": "high",
-							"body": {
-								"reasoning_effort": "high"
+							"settings": {
+								"reasoningEffort": "high"
 							}
 						},
 						{
 							"id": "xhigh",
-							"body": {
-								"reasoning_effort": "xhigh"
+							"settings": {
+								"reasoningEffort": "xhigh"
 							}
 						}
 					]
@@ -569,6 +569,9 @@
       "models": {
         "Qwen/Qwen4-35B-A3B": {
           "name": "Qwen4 35B-A3B",
+          "settings": {
+            "reasoningEffort": "high"
+          },
           "reasoning": true,
           "limit": {
             "context": 262144,
@@ -577,20 +580,20 @@
           "variants": [
 						{
 							"id": "low",
-							"body": {
-								"reasoning_effort": "low"
+							"settings": {
+								"reasoningEffort": "low"
 							}
 						},
 						{
 							"id": "high",
-							"body": {
-								"reasoning_effort": "high"
+							"settings": {
+								"reasoningEffort": "high"
 							}
 						},
 						{
 							"id": "xhigh",
-							"body": {
-								"reasoning_effort": "xhigh"
+							"settings": {
+								"reasoningEffort": "xhigh"
 							}
 						}
 					]

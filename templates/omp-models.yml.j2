@@ -28,6 +28,16 @@ providers:
             output: 0
             cacheRead: 0
             cacheWrite: 0
+        - id: Qwen/Qwen4-35B-A3B
+          name: Qwen4 35B-A3B
+          reasoning: true
+          contextWindow: 262144
+          maxTokens: 32768
+          cost:
+            input: 0
+            output: 0
+            cacheRead: 0
+            cacheWrite: 0
         - id: ornith-ai/Ornith-1.5-35B-A3B-Turbo
           name: Ornith-1.5-35B-A3B
           reasoning: true
@@ -79,6 +89,16 @@ providers:
             output: 0
             cacheRead: 0
             cacheWrite: 0
+        - id: Qwen/Qwen4-35B-A3B
+          name: Qwen4 35B-A3B
+          reasoning: true
+          contextWindow: 262144
+          maxTokens: 32768
+          cost:
+            input: 0
+            output: 0
+            cacheRead: 0
+            cacheWrite: 0
         - id: ornith-ai/Ornith-1.5-35B-A3B-Turbo
           name: Ornith-1.5-35B-A3B
           reasoning: true
@@ -113,3 +133,21 @@ providers:
           efforts: ["low", "medium", "xhigh"]
       llamaswap/inkling-2-mini:
         contextWindow: 262144
+      llamaswap/qwen4:
+        contextWindow: 524288
+        reasoning: true
+        thinking:
+          mode: effort
+          efforts: ["low", "high", "xhigh"]
+      llamaswap/qwen4-cuda:
+        contextWindow: 262144
+        reasoning: true
+        thinking:
+          mode: effort
+          efforts: ["low", "high", "xhigh"]
+      llamaswap/qwen4-35b-a3b:
+        contextWindow: 262144
+        reasoning: true
+        thinking:
+          mode: effort
+          efforts: ["low", "high", "xhigh"]
