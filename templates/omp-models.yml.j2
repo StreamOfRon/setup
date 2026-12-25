@@ -1,9 +1,9 @@
 providers:
   tiiny-local:
-      # omp 19.3.0 has no per-provider or per-model sampling fields; per-model
-      # sampling rides compat.extraBody on each model (see the Qwen4 entries).
+      # Sampling values are global in omp (config.yml); per-model compat gates
+      # which parameters the endpoint accepts (see the Qwen4 entries below).
       # Still wanted: provider-wide temperature 0.6 for Qwen3.6-Turbo (opencode
-      # sets it via body) - add it here if/when omp supports per-provider sampling.
+      # pins it) - omp has no per-model sampling values as of 19.8.14.
       baseUrl: http://127.0.0.1:60000/v1
       api: openai-completions
       apiKey: TIINY_API_TOKEN
@@ -35,17 +35,10 @@ providers:
           reasoning: true
           contextWindow: 262144
           maxTokens: 32768
-          # Qwen4-35B-A3B thinking-mode recommended sampling (anti-loop);
-          # omp 19.3.0 has no per-model sampling fields, so it rides
-          # compat.extraBody, which is merged into the request body.
+          # Sampling values come from the global keys in config.yml; this gate
+          # lets the custom endpoint accept top_k alongside temperature/top_p.
           compat:
-            extraBody:
-              temperature: 1.0
-              top_p: 0.95
-              top_k: 20
-              min_p: 0.0
-              presence_penalty: 0.0
-              repetition_penalty: 1.0
+            samplingParameters: [temperature, top_p, top_k]
           cost:
             input: 0
             output: 0
@@ -74,10 +67,10 @@ providers:
             cacheRead: 0
             cacheWrite: 0
   tiiny-network:
-      # omp 19.3.0 has no per-provider or per-model sampling fields; per-model
-      # sampling rides compat.extraBody on each model (see the Qwen4 entries).
+      # Sampling values are global in omp (config.yml); per-model compat gates
+      # which parameters the endpoint accepts (see the Qwen4 entries below).
       # Still wanted: provider-wide temperature 0.6 for Qwen3.6-Turbo (opencode
-      # sets it via body) - add it here if/when omp supports per-provider sampling.
+      # pins it) - omp has no per-model sampling values as of 19.8.14.
       baseUrl: http://tiinyhost/v1
       api: openai-completions
       apiKey: TIINY_API_TOKEN
@@ -109,17 +102,10 @@ providers:
           reasoning: true
           contextWindow: 262144
           maxTokens: 32768
-          # Qwen4-35B-A3B thinking-mode recommended sampling (anti-loop);
-          # omp 19.3.0 has no per-model sampling fields, so it rides
-          # compat.extraBody, which is merged into the request body.
+          # Sampling values come from the global keys in config.yml; this gate
+          # lets the custom endpoint accept top_k alongside temperature/top_p.
           compat:
-            extraBody:
-              temperature: 1.0
-              top_p: 0.95
-              top_k: 20
-              min_p: 0.0
-              presence_penalty: 0.0
-              repetition_penalty: 1.0
+            samplingParameters: [temperature, top_p, top_k]
           cost:
             input: 0
             output: 0
@@ -165,16 +151,10 @@ providers:
         thinking:
           mode: effort
           efforts: ["low", "high", "xhigh"]
-        # Qwen4-35B-A3B thinking-mode recommended sampling (anti-loop); rides
-        # compat.extraBody because omp 19.3.0 has no per-model sampling fields.
+        # Sampling values come from the global keys in config.yml; this gate
+        # lets the custom endpoint accept top_k alongside temperature/top_p.
         compat:
-          extraBody:
-            temperature: 1.0
-            top_p: 0.95
-            top_k: 20
-            min_p: 0.0
-            presence_penalty: 0.0
-            repetition_penalty: 1.0
+          samplingParameters: [temperature, top_p, top_k]
       llamaswap/qwen4-cuda:
         contextWindow: 262144
         reasoning: true
@@ -182,13 +162,7 @@ providers:
           mode: effort
           efforts: ["low", "high", "xhigh"]
         compat:
-          extraBody:
-            temperature: 1.0
-            top_p: 0.95
-            top_k: 20
-            min_p: 0.0
-            presence_penalty: 0.0
-            repetition_penalty: 1.0
+          samplingParameters: [temperature, top_p, top_k]
       llamaswap/qwen4-35b-a3b:
         contextWindow: 262144
         reasoning: true
@@ -196,10 +170,4 @@ providers:
           mode: effort
           efforts: ["low", "high", "xhigh"]
         compat:
-          extraBody:
-            temperature: 1.0
-            top_p: 0.95
-            top_k: 20
-            min_p: 0.0
-            presence_penalty: 0.0
-            repetition_penalty: 1.0
+          samplingParameters: [temperature, top_p, top_k]

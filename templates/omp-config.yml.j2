@@ -46,6 +46,17 @@ memory:
   backend: local
 defaultThinkingLevel: auto
 hideThinkingBlock: false
+# Sampling defaults: the Qwen4-35B-A3B thinking-mode set, which also matches
+# the opencode body on the local Qwen models. Global scope - omp sends these
+# to every model that accepts them and omits them where the model/host rejects
+# them; override per session with /sampling. (Qwen3.6-Turbo would prefer 0.6
+# here, as opencode pins it; omp has no per-model sampling values as of 19.8.14.)
+temperature: 1.0
+topP: 0.95
+topK: 20
+minP: 0.0
+presencePenalty: 0.0
+repetitionPenalty: 1.0
 composer:
   shape: rule
   tokenRate: true
