@@ -147,6 +147,11 @@
           "type": "bool"
         },
         {
+          "key": "auto_update_script_tools",
+          "label": "Auto-update script-installed tools",
+          "type": "bool"
+        },
+        {
           "key": "dotfiles",
           "label": "Dotfiles",
           "type": "bool"

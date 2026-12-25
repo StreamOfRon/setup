@@ -8,6 +8,10 @@
 # group to `false` explicitly to remove what the playbook manages.
 hostname_sanity_check: true
 setup_ansible_pull: true
+# Update script-installed tools (opencode, omp, herdr, uv, rustup, krew
+# plugins) with their built-in updaters on every full apply; run-ansible-pull.sh
+# forces at least one full apply per day, so that is the daily cadence.
+auto_update_script_tools: true
 dotfiles: true
 oh_my_zsh: true
 agent_python: true

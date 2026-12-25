@@ -104,6 +104,7 @@ class TaskFileTests(unittest.TestCase):
                 f"ansible-playbook failed for {task_file}\n"
                 f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
             )
+        return result
 
     def test_ghostty_config_is_written_before_the_binary_exists(self):
         self.run_tasks(
@@ -209,6 +210,43 @@ class TaskFileTests(unittest.TestCase):
                 "packages": ["zstd"],
             },
         )
+
+
+class AutoUpdateTests(TaskFileTests):
+    """Updaters for script-installed tools: skip cleanly when absent, run
+    the built-in updater when the binary is present."""
+
+    def test_auto_update_skips_cleanly_when_no_binaries_exist(self):
+        # Groups are enabled so the presence check, not the group gate,
+        # decides; the fixture HOME and PATH hold none of these binaries.
+        result = self.run_tasks(
+            "tasks/auto-update.yml",
+            {
+                "install_ai_dev_tools": True,
+                "install_dev_cli_tools": True,
+                "install_kube_apps": True,
+                "brew_available": False,
+            },
+        )
+        # rescued=0 proves no updater ran and failed: an ungated updater
+        # would hit the missing binary and its rescue would bump this count.
+        self.assertIn("rescued=0", result.stdout)
+
+    def test_auto_update_runs_the_builtin_updater_when_the_binary_exists(self):
+        local_bin = self.home / ".local" / "bin"
+        local_bin.mkdir(parents=True)
+        log = self.home / "herdr-invocations.log"
+        herdr = local_bin / "herdr"
+        herdr.write_text(f'#!/bin/sh\necho "$@" >> {log}\n')
+        herdr.chmod(0o755)
+
+        self.run_tasks(
+            "tasks/auto-update.yml",
+            {"install_ai_dev_tools": True, "brew_available": False},
+        )
+
+        self.assertTrue(log.exists(), "herdr update was not invoked")
+        self.assertEqual(log.read_text().strip(), "update")
 
 
 class ZshrcIncludeTests(TaskFileTests):

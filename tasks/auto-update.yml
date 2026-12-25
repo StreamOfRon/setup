@@ -1,0 +1,119 @@
+# Daily auto-updates for script-installed tools via their built-in updaters.
+# Gated by auto_update_script_tools in main.yml; run-ansible-pull.sh forces a
+# full apply at least daily, which is the update cadence.
+#
+# Not included: worktrunk (no built-in updater; brew covers it), agent skills
+# (npx skills add -g re-runs every full apply), krew via brew (brew upgrades
+# the formula). Updates are presence-gated; each rescue isolates failures.
+
+- name: Auto-update script-installed ai dev tools
+  when: install_ai_dev_tools | default(false) == true
+  block:
+    - name: Check for opencode binary
+      ansible.builtin.stat:
+        path: "{{ lookup('env', 'HOME') }}/.opencode/bin/opencode"
+      register: opencode_update_bin
+
+    - name: Auto-update opencode
+      when: opencode_update_bin.stat.exists
+      block:
+        - name: Upgrade opencode via built-in updater
+          ansible.builtin.command: "{{ lookup('env', 'HOME') }}/.opencode/bin/opencode upgrade"
+          changed_when: false
+      rescue:
+        - name: Warn about opencode update failure
+          ansible.builtin.debug:
+            msg: "opencode upgrade failed; will retry on the next apply: {{ ansible_failed_result | default('unknown error') }}"
+
+    - name: Check for omp binary
+      ansible.builtin.stat:
+        path: "{{ lookup('env', 'HOME') }}/.local/bin/omp"
+      register: omp_update_bin
+
+    - name: Auto-update omp
+      when: omp_update_bin.stat.exists
+      block:
+        - name: Update omp via built-in updater
+          ansible.builtin.command: "{{ lookup('env', 'HOME') }}/.local/bin/omp update"
+          changed_when: false
+      rescue:
+        - name: Warn about omp update failure
+          ansible.builtin.debug:
+            msg: "omp update failed; will retry on the next apply: {{ ansible_failed_result | default('unknown error') }}"
+
+    - name: Check for herdr binary
+      ansible.builtin.stat:
+        path: "{{ lookup('env', 'HOME') }}/.local/bin/herdr"
+      register: herdr_update_bin
+
+    - name: Auto-update herdr
+      when: herdr_update_bin.stat.exists
+      block:
+        - name: Update herdr via built-in updater
+          ansible.builtin.command: "{{ lookup('env', 'HOME') }}/.local/bin/herdr update"
+          changed_when: false
+      rescue:
+        - name: Warn about herdr update failure
+          ansible.builtin.debug:
+            msg: "herdr update failed; will retry on the next apply: {{ ansible_failed_result | default('unknown error') }}"
+
+- name: Auto-update rustup toolchain
+  when: install_dev_cli_tools | default(false) == true
+  block:
+    - name: Check for rustup binary
+      ansible.builtin.stat:
+        path: "{{ lookup('env', 'HOME') }}/.local/bin/rustup"
+      register: rustup_update_bin
+
+    - name: Update rustup and toolchains via built-in updater
+      when: rustup_update_bin.stat.exists
+      block:
+        - name: Update rustup
+          ansible.builtin.command: "{{ lookup('env', 'HOME') }}/.local/bin/rustup update"
+          environment:
+            RUSTUP_HOME: "{{ lookup('env', 'HOME') }}/.local/share/rustup"
+            CARGO_HOME: "{{ lookup('env', 'HOME') }}/.local"
+          changed_when: false
+      rescue:
+        - name: Warn about rustup update failure
+          ansible.builtin.debug:
+            msg: "rustup update failed; will retry on the next apply: {{ ansible_failed_result | default('unknown error') }}"
+
+# uv is installed unconditionally by tasks/uv.yml, so no group gate applies.
+- name: Check for uv binary
+  ansible.builtin.stat:
+    path: "{{ lookup('env', 'HOME') }}/.local/bin/uv"
+  register: uv_update_bin
+
+- name: Auto-update uv
+  when: uv_update_bin.stat.exists
+  block:
+    - name: Update uv via built-in updater
+      ansible.builtin.command: "{{ lookup('env', 'HOME') }}/.local/bin/uv self update"
+      changed_when: false
+  rescue:
+    - name: Warn about uv update failure
+      ansible.builtin.debug:
+        msg: "uv self update failed; will retry on the next apply: {{ ansible_failed_result | default('unknown error') }}"
+
+- name: Update krew plugins
+  when:
+    - install_kube_apps | default(false) == true
+    - not (brew_available | bool)
+  block:
+    - name: Check for kubectl binary
+      ansible.builtin.command: which kubectl
+      register: kubectl_update_bin
+      changed_when: false
+      failed_when: false
+
+    - name: Upgrade krew plugins via built-in updater
+      ansible.builtin.command: kubectl krew upgrade
+      environment:
+        PATH: "{{ lookup('env', 'HOME') }}/.krew/bin:{{ ansible_facts.env.PATH | default(lookup('env', 'PATH')) }}"
+      changed_when: false
+      when: kubectl_update_bin.rc | default(1) == 0
+  rescue:
+    - name: Warn about krew plugin update failure
+      ansible.builtin.debug:
+        msg: "kubectl krew upgrade failed; will retry on the next apply: {{ ansible_failed_result | default('unknown error') }}"

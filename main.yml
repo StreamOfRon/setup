@@ -64,6 +64,9 @@
     - name: Configure ansible-pull cron jobs
       ansible.builtin.import_tasks: tasks/ansible-pull-cron.yml
       when: setup_ansible_pull
+    - name: Auto-update script-installed tools
+      ansible.builtin.import_tasks: tasks/auto-update.yml
+      when: auto_update_script_tools
     - name: Install dotfiles
       ansible.builtin.import_tasks: tasks/dotfiles.yml
       when: dotfiles
