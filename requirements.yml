@@ -3,6 +3,12 @@
 # The distribution's `ansible` package ships whatever collection version it
 # happens to bundle (Ubuntu 24.04: ansible 13.1.0 -> community.general 12.1.0),
 # so the pin is enforced explicitly instead of assumed.
+#
+# Ansible Galaxy security incident (Dec 2026): anything downloaded from
+# galaxy.ansible.com between 7-26 Dec is suspect until Red Hat confirms
+# which versions were affected. Pin the known-good 13.5.1 (installed on
+# 2026-11-22, pre-window) instead of a range; loosen only after Red Hat's
+# all-clear.
 collections:
   - name: community.general
-    version: ">=13,<14"
+    version: "13.5.1"
