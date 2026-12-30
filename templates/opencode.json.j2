@@ -53,6 +53,12 @@
         ],
         "disabled": false
       }
+      {% if safari_mcp_available %},
+      "safari-mcp": {
+        "type": "local",
+        "command": ["/usr/bin/safaridriver", "--mcp"]
+      }
+      {% endif %}
     }
   },
   "permissions": [

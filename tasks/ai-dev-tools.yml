@@ -34,6 +34,20 @@
   changed_when: false
   when: install_ai_dev_tools | default(false) == true
 
+# Safari MCP (Safari 27+) is detected rather than opt-in: only wire it when the
+# safaridriver binary is present (macOS). On an older Safari the entry would
+# simply fail to connect, which is harmless.
+- name: Check for safaridriver (Safari MCP)
+  ansible.builtin.stat:
+    path: /usr/bin/safaridriver
+  register: safari_driver_stat
+  when: install_ai_dev_tools | default(false) == true
+
+- name: Set Safari MCP availability
+  ansible.builtin.set_fact:
+    safari_mcp_available: "{{ safari_driver_stat.stat.exists | default(false) }}"
+  when: install_ai_dev_tools | default(false) == true
+
 - name: Manage opencode configuration
   ansible.builtin.import_tasks: tasks/opencode.yml
   when: install_ai_dev_tools | default(false) == true
@@ -76,6 +90,7 @@
     - "{{ lookup('env', 'HOME') }}/.config/opencode/plugins/provider-queue.js"
     - "{{ lookup('env', 'HOME') }}/.omp/agent/config.yml"
     - "{{ lookup('env', 'HOME') }}/.omp/agent/models.yml"
+    - "{{ lookup('env', 'HOME') }}/.omp/agent/mcp.json"
     - "{{ lookup('env', 'HOME') }}/.config/worktrunk/config.toml"
   when: install_ai_dev_tools | default(false) == false
 

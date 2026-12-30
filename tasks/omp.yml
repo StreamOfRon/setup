@@ -15,3 +15,16 @@
     src: templates/omp-models.yml.j2
     dest: "{{ lookup('env', 'HOME') }}/.omp/agent/models.yml"
     mode: "0644"
+
+- name: Manage omp mcp.json (Safari MCP)
+  ansible.builtin.template:
+    src: templates/omp-mcp.json.j2
+    dest: "{{ lookup('env', 'HOME') }}/.omp/agent/mcp.json"
+    mode: "0644"
+  when: safari_mcp_available | default(false)
+
+- name: Remove omp mcp.json when Safari MCP is absent
+  ansible.builtin.file:
+    path: "{{ lookup('env', 'HOME') }}/.omp/agent/mcp.json"
+    state: absent
+  when: not (safari_mcp_available | default(false))
