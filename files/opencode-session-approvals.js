@@ -144,26 +144,22 @@ function endpoint() {
 }
 
 function makeApi() {
-  let cached
-  const headers = (fresh) => {
-    if (fresh || !cached) cached = endpoint()
-    if (!cached) return undefined
-    return {
-      Authorization: "Basic " + Buffer.from(`opencode:${cached.password}`).toString("base64"),
-    }
-  }
+  let cached = endpoint()
+  const auth = () => ({
+    Authorization: "Basic " + Buffer.from(`opencode:${cached.password}`).toString("base64"),
+  })
   const call = async (method, apiPath, init = {}) => {
+    if (!cached) cached = endpoint()
     if (!cached) return undefined
-    const response = await fetch(cached.url + apiPath, {
-      ...init,
-      headers: { ...headers(init.retry), ...(init.headers ?? {}) },
-    }).catch(() => undefined)
+    const attempt = () =>
+      fetch(cached.url + apiPath, { method, ...init, headers: { ...auth(), ...(init.headers ?? {}) } }).catch(
+        () => undefined,
+      )
+    let response = await attempt()
     if (response?.status === 401) {
       // Service restarted with a new password between file read and request.
-      cached = undefined
-      const auth = headers(true)
-      if (auth)
-        return call(method, apiPath, { ...init, headers: { ...init.headers, ...auth }, retry: false })
+      cached = endpoint()
+      if (cached) response = await attempt()
     }
     return response
   }
