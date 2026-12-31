@@ -21,6 +21,12 @@
     path: "{{ lookup('env', 'HOME') }}/.config/opencode/plugins/provider-queue.js"
     state: absent
 
+- name: Manage opencode session-approvals plugin
+  ansible.builtin.copy:
+    src: files/opencode-session-approvals.js
+    dest: "{{ lookup('env', 'HOME') }}/.config/opencode/plugins/session-approvals.js"
+    mode: "0644"
+
 - name: Manage opencode cli.json
   ansible.builtin.template:
     src: templates/opencode-cli.json.j2

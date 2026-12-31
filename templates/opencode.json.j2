@@ -143,6 +143,19 @@
       "effect": "deny"
     }
   ],
+  {# "Always allow" in OpenCode V2 persists project-scoped rules in the local
+     database and outranks configured ask rules in every future session
+     (anomalyco/opencode#48456). Denying experimental.permission.save turns the
+     persistence off and makes existing saved approvals inert; the
+     session-approvals plugin (below) then provides V1-style per-session
+     approvals in memory. Both pieces are required for "always = this session". #}
+  "policies": [
+    {
+      "action": "experimental.permission.save",
+      "resource": "*",
+      "effect": "deny"
+    }
+  ],
   "providers": {
     "litellm": {
       "name": "LiteLLM",
