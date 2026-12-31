@@ -111,6 +111,25 @@ providers:
             output: 0
             cacheRead: 0
             cacheWrite: 0
+        - id: meta-models/Muse-Glimmer-1.5-30B
+          name: Muse Glimmer 1.5 30B
+          reasoning: true
+          input: [text, image]
+          contextWindow: 524288
+          maxTokens: 32768
+          # Muse Glimmer 1.5 recommended coding sampling (HuggingFace best
+          # practices: temperature 1.0, top_p 0.95, top_k 64); use
+          # reasoning_effort high/xhigh for agentic and coding tasks.
+          compat:
+            extraBody:
+              temperature: 1.0
+              top_p: 0.95
+              top_k: 64
+          cost:
+            input: 0
+            output: 0
+            cacheRead: 0
+            cacheWrite: 0
   tiiny-network:
       # omp 19.3.0 has no per-provider or per-model sampling fields; per-model
       # sampling rides compat.extraBody on each model (see the Qwen4 entries).
@@ -218,6 +237,25 @@ providers:
           input: [text, image]
           contextWindow: 262144
           maxTokens: 32768
+          cost:
+            input: 0
+            output: 0
+            cacheRead: 0
+            cacheWrite: 0
+        - id: meta-models/Muse-Glimmer-1.5-30B
+          name: Muse Glimmer 1.5 30B
+          reasoning: true
+          input: [text, image]
+          contextWindow: 524288
+          maxTokens: 32768
+          # Muse Glimmer 1.5 recommended coding sampling (HuggingFace best
+          # practices: temperature 1.0, top_p 0.95, top_k 64); use
+          # reasoning_effort high/xhigh for agentic and coding tasks.
+          compat:
+            extraBody:
+              temperature: 1.0
+              top_p: 0.95
+              top_k: 64
           cost:
             input: 0
             output: 0
