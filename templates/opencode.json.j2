@@ -144,18 +144,13 @@
     }
   ],
   {# "Always allow" in OpenCode V2 persists project-scoped rules in the local
-     database and outranks configured ask rules in every future session
-     (anomalyco/opencode#48456). Denying experimental.permission.save turns the
-     persistence off and makes existing saved approvals inert; the
-     session-approvals plugin (below) then provides V1-style per-session
-     approvals in memory. Both pieces are required for "always = this session". #}
-  "policies": [
-    {
-      "action": "experimental.permission.save",
-      "resource": "*",
-      "effect": "deny"
-    }
-  ],
+     database that outrank configured ask rules in every future session
+     (anomalyco/opencode#48456). Do NOT add an experimental.permission.save
+     deny policy here: it strips request.save, which makes the TUI hide the
+     "Always allow" option entirely, leaving no way to approve for the current
+     session. Instead plugins/session-approvals.js (tasks/opencode.yml)
+     revokes the persisted rows after each click and keeps the approvals in a
+     per-session in-memory map, restoring the V1 semantics. #}
   "providers": {
     "litellm": {
       "name": "LiteLLM",

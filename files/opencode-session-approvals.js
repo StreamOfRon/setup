@@ -1,32 +1,38 @@
-// session-approvals: restore V1 "Always allow = for this session" behavior.
+// session-approvals: keep "Always allow" scoped to the session, V1-style.
 //
-// OpenCode V2 persists "Always allow" clicks as durable, project-scoped rules
-// in the local database, and they outrank configured `ask` rules in every
-// later session (anomalyco/opencode#48456). The companion global config policy
+// OpenCode V2 persists every "Always allow" click as a durable, project-scoped
+// rule in the local database, where it outranks configured ask rules in all
+// later sessions (anomalyco/opencode#48456). An `experimental.permission.save`
+// deny policy would neutralize that, but core also strips request.save under
+// the policy, and the TUI hides the "Always allow" button when save is empty —
+// so there would be no way to say "for this session" at all.
 //
-//   "policies": [
-//     { "action": "experimental.permission.save", "resource": "*", "effect": "deny" }
-//   ]
+// This plugin instead keeps core's native flow intact and undoes its durable
+// half right after each click:
 //
-// stops core from writing/replaying those rules, but it also downgrades
-// "Always allow" to "Allow once" (core strips request.save patterns under the
-// policy). This plugin provides the missing session scope itself:
-//
-//   - caches pending requests from `permission.asked`
-//   - on a "always" `permission.replied`, remembers the action + patterns for
-//     that session only, and batch-approves matching requests still pending in
-//     the same session (mirrors core's own batch settle)
+//   - caches pending requests from `permission.asked` (action/resources/save)
+//   - on `permission.replied` with reply "always", mirrors the request's save
+//     patterns into an in-memory per-session map, then revokes the rows core
+//     just wrote via `GET/DELETE /api/permission/saved` using the service
+//     registration file (~/.local/state/opencode/service.json)
 //   - the `permission.evaluate` hook allows later matching requests in that
-//     session; nothing is ever persisted, and configured denies are respected
-//   - approvals are dropped on `session.deleted`
+//     session; configured denies are never overridden
+//   - a startup + periodic sweep revokes any surviving rows for this
+//     location's project, in case an event or revoke call was missed
+//   - `session.deleted` drops the session's map
 //
-// Managed by this repo (tasks/opencode.yml); do not edit the deployed copy.
+// Durable exceptions belong in opencode.json `permissions`, which is where
+// they are visible and reviewable. Managed by the setup repo
+// (tasks/opencode.yml); do not edit the deployed copy.
 
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
 import { Plugin } from "@opencode/plugin"
 
 // Commands whose permission-relevant unit is a two-word subcommand; core
-// proposes the same shape when saving shell approvals ("git push *",
-// "kubectl get *"). Everything else falls back to "<argv0> *".
+// proposes the same shape ("git push *", "kubectl get *"). Fallback only —
+// used when a request reaches us without save patterns.
 const SUBCOMMAND_TOOLS = new Set([
   "aws",
   "az",
@@ -56,7 +62,7 @@ const SUBCOMMAND_TOOLS = new Set([
   "yarn",
 ])
 
-// sessionID -> Map<action, Set<pattern>>; survives only as long as the server.
+// sessionID -> Map<action, Set<pattern>>; lives only as long as the server.
 const approvals = new Map()
 // requestID -> { sessionID, action, resources, save }
 const requests = new Map()
@@ -73,10 +79,7 @@ function globToRegExp(pattern) {
 // special case that a pattern ending in " *" also matches without arguments.
 function matches(pattern, value) {
   if (pattern === value) return true
-  if (pattern.endsWith(" *")) {
-    const head = pattern.slice(0, -2)
-    if (value === head) return true
-  }
+  if (pattern.endsWith(" *") && value === pattern.slice(0, -2)) return true
   return globToRegExp(pattern).test(value)
 }
 
@@ -85,12 +88,8 @@ function matchesAny(patterns, value) {
   return false
 }
 
-// Under the save-deny policy core removes request.save before it reaches the
-// events, so derive equivalent patterns from the concrete resources. Exact
-// resources are always included, keeping the session grant no broader than
-// what was actually approved in core's scheme.
-function derivePatterns(action, resources, save) {
-  const patterns = new Set(save ?? [])
+function derivePatterns(action, resources) {
+  const patterns = new Set()
   for (const resource of resources) {
     patterns.add(resource)
     if (action === "shell") {
@@ -126,9 +125,87 @@ function record(sessionID, action, patterns) {
   for (const pattern of patterns) set.add(pattern)
 }
 
+// Local service discovery: url + password from the registration file; see
+// packages/client/src/effect/service.ts ("that file is the complete discovery
+// contract"). Fall back to the config password with the advertised port.
+function endpoint() {
+  const stateHome = process.env.XDG_STATE_HOME || path.join(os.homedir(), ".local", "state")
+  const dataHome = process.env.XDG_DATA_HOME || path.join(os.homedir(), ".local", "share")
+  for (const dir of [stateHome, dataHome, path.join(os.homedir(), ".config")]) {
+    const file = path.join(dir, "opencode", "service.json")
+    try {
+      const info = JSON.parse(fs.readFileSync(file, "utf8"))
+      if (info.url && info.password) return { url: info.url, password: info.password }
+    } catch {
+      // Missing or unreadable; try the next candidate.
+    }
+  }
+  return undefined
+}
+
+function makeApi() {
+  let cached
+  const headers = (fresh) => {
+    if (fresh || !cached) cached = endpoint()
+    if (!cached) return undefined
+    return {
+      Authorization: "Basic " + Buffer.from(`opencode:${cached.password}`).toString("base64"),
+    }
+  }
+  const call = async (method, apiPath, init = {}) => {
+    if (!cached) return undefined
+    const response = await fetch(cached.url + apiPath, {
+      ...init,
+      headers: { ...headers(init.retry), ...(init.headers ?? {}) },
+    }).catch(() => undefined)
+    if (response?.status === 401) {
+      // Service restarted with a new password between file read and request.
+      cached = undefined
+      const auth = headers(true)
+      if (auth)
+        return call(method, apiPath, { ...init, headers: { ...init.headers, ...auth }, retry: false })
+    }
+    return response
+  }
+  return {
+    async listSaved(projectID) {
+      const response = await call("GET", `/api/permission/saved?projectID=${encodeURIComponent(projectID)}`)
+      if (!response?.ok) return []
+      return (await response.json().catch(() => ({ data: [] })))?.data ?? []
+    },
+    removeSaved(id) {
+      return call("DELETE", `/api/permission/saved/${encodeURIComponent(id)}`)
+    },
+  }
+}
+
 export default Plugin.define({
   id: "session-approvals",
   async setup(ctx) {
+    const api = makeApi()
+    const projectID = ctx.location?.project?.id
+
+    const revoke = async (action, patterns) => {
+      if (!projectID) return
+      const rows = await api.listSaved(projectID)
+      for (const row of rows) {
+        if (row.action !== action) continue
+        if (!patterns.has(row.resource)) continue
+        await api.removeSaved(row.id)
+      }
+    }
+
+    const revokeAll = async () => {
+      if (!projectID) return
+      for (const row of await api.listSaved(projectID)) await api.removeSaved(row.id)
+    }
+
+    // Belt and braces: core writes rows synchronously, so an event we missed
+    // (restart during a click, dropped frame) must not leave them behind.
+    await revokeAll()
+    const sweep = setInterval(() => revokeAll().catch(() => {}), 60_000)
+    sweep.unref?.()
+
     const controller = new AbortController()
 
     await ctx.permission.hook("evaluate", (event) => {
@@ -160,21 +237,16 @@ export default Plugin.define({
             }
             const request = requests.get(requestID)
             requests.delete(requestID)
-            if (!request) return
-            const patterns = derivePatterns(request.action, request.resources, request.save)
+            if (!request) continue
+            const patterns = request.save?.length
+              ? new Set(request.save)
+              : derivePatterns(request.action, request.resources)
             record(sessionID, request.action, patterns)
-            // Core only batch-settles other pending requests when the reply
-            // carries save patterns; reproduce that for our session map.
-            const pending = await ctx.permission.list({ sessionID })
-            for (const other of pending) {
-              if (other.id === requestID) continue
-              if (other.action !== request.action) continue
-              if (other.metadata?.required === true) continue
-              if (!other.resources.every((resource) => matchesAny(patterns, resource))) continue
-              await ctx.permission
-                .reply({ sessionID, requestID: other.id, decision: "always" })
-                .catch(() => {})
-            }
+            // Core publishes the replied event before its saved.add write
+            // lands, so give the insert a moment before revoking; the
+            // periodic sweep is the backstop if this attempt misses.
+            await new Promise((resolve) => setTimeout(resolve, 500))
+            await revoke(request.action, patterns)
           } else if (event.type === "session.deleted") {
             const { sessionID } = event.data
             approvals.delete(sessionID)
@@ -189,6 +261,7 @@ export default Plugin.define({
     })().catch(() => {})
 
     return async () => {
+      clearInterval(sweep)
       controller.abort()
       await watch
     }
